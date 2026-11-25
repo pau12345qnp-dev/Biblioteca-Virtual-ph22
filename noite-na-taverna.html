@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noite na Taverna - Álvares de Azevedo | Leitura</title>
+    
+    <!-- CSS Interno para o Formato de Livro Virtual (E-reader) -->
+    <style>
+        :root {
+            --bg-cor: #f7f3ec;
+            --papel-cor: #ffffff;
+            --texto-principal: #2c2c2c;
+            --texto-secundario: #555555;
+            --cor-primaria: #1e3a8a;
+            --cor-hover: #2563eb;
+            --borda-cor: #e2d9cd;
+            --sombra: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+            /* FUNDO DA PÁGINA */
+    body {       
+            background-attachment: scroll;
+            margin: 0;
+            min-height: 100vh;
+            background-image:
+        linear-gradient(rgba(10, 35, 55, 0.45), rgba(10, 35, 55, 0.45)),
+        url("https://images.unsplash.com/photo-1507842217343-583bb7270b66");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: var(--texto-principal);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Barra de Navegação Lateral (Sumário Fixo) */
+        aside.sumario-lateral {
+            width: 300px;
+            background-color: var(--papel-cor);
+            border-right: 1px solid var(--borda-cor);
+            padding: 30px 20px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            box-shadow: var(--sombra);
+        }
+
+        aside.sumario-lateral h3 {
+            font-size: 1.2rem;
+            color: var(--cor-primaria);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--cor-primaria);
+            padding-bottom: 8px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        aside.sumario-lateral ul {
+            list-style: none;
+        }
+
+        aside.sumario-lateral li {
+            margin-bottom: 10px;
+        }
+
+        aside.sumario-lateral a {
+            text-decoration: none;
+            color: var(--texto-secundario);
+            font-size: 0.9rem;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            transition: color 0.2s, padding-left 0.2s;
+            display: block;
+        }
+
+        aside.sumario-lateral a:hover {
+            color: var(--cor-hover);
+            padding-left: 5px;
+        }
+
+        /* Container Principal da Página de Leitura */
+        .livro-container {
+            margin-left: 300px;
+            flex: 1;
+            padding: 50px 80px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pagina-livro {
+            background-color: var(--papel-cor);
+            width: 100%;
+            max-width: 850px;
+            padding: 60px 80px;
+            box-shadow: var(--sombra);
+            border-radius: 4px;
+            border: 1px solid var(--borda-cor);
+        }
+
+        /* Cabeçalho do Livro */
+        .cabecalho-livro {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 2px solid var(--borda-cor);
+            padding-bottom: 25px;
+        }
+
+        .cabecalho-livro h1 {
+            font-size: 2.5rem;
+            color: var(--cor-primaria);
+            margin-bottom: 5px;
+            font-family: 'Georgia', serif;
+        }
+
+        .cabecalho-livro h2 {
+            font-size: 1.2rem;
+            color: var(--texto-secundario);
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        .botoes-topo {
+            margin-bottom: 30px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .botoes-topo a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+            margin-right: 15px;
+        }
+
+        .botoes-topo a:hover {
+            text-decoration: underline;
+        }
+
+        /* Capítulos e Seções */
+        main section {
+            margin-bottom: 60px;
+            padding-top: 20px;
+        }
+
+        main section h2 {
+            font-size: 1.5rem;
+            color: var(--cor-primaria);
+            text-align: center;
+            margin-bottom: 5px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        .epigrafe {
+            text-align: center;
+            font-style: italic;
+            color: var(--texto-secundario);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+            text-indent: 1.5em; /* Recuo clássico de parágrafo literário */
+        }
+
+        /* Rodapé */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--borda-cor);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        footer a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsividade para Dispositivos Móveis */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            aside.sumario-lateral {
+                position: relative;
+                width: 100%;
+                height: auto;
+                box-shadow: none;
+            }
+            .livro-container {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .pagina-livro {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sumário Fixo Estilo E-Reader na Lateral -->
+    <aside class="sumario-lateral">
+        <h3>Sumário</h3>
+        <ul>
+            <li><a href="#prologo">Prólogo</a></li>
+            <li><a href="#solfieri">I - Solfieri</a></li>
+            <li><a href="#bertram">II - Bertram</a></li>
+            <li><a href="#gennaro">III - Gennaro</a></li>
+            <li><a href="#claudios-hermann">IV - Claudius Hermann</a></li>
+            <li><a href="#johann">V - Johann</a></li>
+            <li><a href="#ultimo-canto">Último Canto</a></li>
+        </ul>
+    </aside>
+
+    <!-- Miolo do Livro -->
+    <div class="livro-container">
+        <div class="pagina-livro">
+            
+            <div class="botoes-topo">
+                <a href="livros.html">← Voltar para a página de livros</a>
+                <a href="index.html">🏠 Voltar para o Início</a>
+            </div>
+
+            <header class="cabecalho-livro">
+                <h1>Noite na Taverna</h1>
+                <h2>Álvares de Azevedo</h2>
+            </header>
+
+            <main>
+                <section id="prologo">
+                    <h2>Prólogo</h2>
+                    <p class="epigrafe">"Uma Noite De Devassidão"</p>
+                    <p>Uma noite de fúria e de orgia. Da taverna escura e esfumaçada soltavam-se gargalhadas e hinos bizarros. À mesa da orgia sentavam-se cinco moços. Pálidos, com as frentes pálidas e desgrenhadas, os olhos acesos pela febre do vinho e da volúpia, pareciam estátuas da libertinagem erguidas no meio do caos.</p>
+                    <p>A lâmpada fumegante derramava uma luz avermelhada e incerta sobre o grupo soturno. Copos de cristal e garrafas vazias cobriam a mesa. Fora, a tempestade rugia nas ruas escuras da cidade; o vento uivava como uma alma em pena, e a chuva batia nas vidraças.</p>
+                    <p>Solfieri ergueu-se, o copo na mão, os cabelos soltos ao vento que entrava pelas frestas.</p>
+                    <p>— Um brinde! — bradou ele. — Um brinde à morte, à insônia e ao amor sem fim!</p>
+                </section>
+
+                <section id="solfieri">
+                    <h2>I — Solfieri</h2>
+                    <p class="epigrafe">"A Mulher Do Caixão"</p>
+                    <p>— Escutai-me — disse Solfieri, sentando-se e passando a mão pela testa escaldada. — A história que vou contar-vos é de sangue e de insônia.</p>
+                    <p>Era uma noite escura. As estrelas pareciam apagadas no céu de um outono lívido. Eu caminhava pelas ruas de Roma, a passos lentos, envolto na minha capa. A cidade dormia o sono da podridão. Eu era jovem, e no meu peito queimava um desejo insaciável.</p>
+                    <p>Passando junto a uma igreja abandonada, ouvi um gemido soltado entre as sombras de um pátio de túmulos. Aproximei-me. Uma mulher vestida de branco estava reclinada sobre uma pedra tumular. Aproximei-me mais... era linda, de uma beleza pálida e fatal, como a de um anjo caído.</p>
+                    <p>— Quem és tu? — perguntei-lhe. Ela não respondeu. Seus lábios estavam frios como o mármore.</p>
+                    <p>Tomei-a nos braços. Estava inerte. Levei-a para o meu palácio, sem que ninguém me visse. Coloquei-a sobre o meu leito de veludo vermelho. A luz da lâmpada banhava aquele corpo de estátua.</p>
+                    <p>Achei que estivesse morta, mas nos seus lábios ainda havia um resto de calor. Tomado por uma loucura de paixão e de delírio, inclinei-me sobre ela... e naquela noite de horror e devassidão, possuí aquele corpo inanimado.</p>
+                    <p>De repente, um suspiro profundo saiu do peito daquela mulher. Seus olhos se abriram, cheios de terror! Ela não estava morta — fora acometida por um ataque de catalepsia. Ao acordar nos meus braços, no escuro do meu quarto, compreendeu o horror da sua situação.</p>
+                    <p>Ela soltou um grito medonho que ainda hoje ecoa nos meus ouvidos. Tentou fugir, mas a febre do meu sangue era mais forte. Na luta, sua cabeça bateu contra a quina de mármore da mesa... O sangue jorrou-lhe da fronte, tinguindo o leito.</p>
+                    <p>Ela olhou para mim uma última vez, murmurou uma maldição e expirou. Desta vez, morta para sempre.</p>
+                    <p>Enterrei-a sozinho, sob o assoalho do meu próprio quarto. Desde essa noite, meus amigos, nunca mais dormi em paz. O vinho é o meu único refúgio!</p>
+                </section>
+
+                <section id="bertram">
+                    <h2>II — Bertram</h2>
+                    <p>A tua história é macabra, Solfieri, mas ouvi a minha. A minha dor não vem do contato com os mortos, mas da maldição dos vivos. Eu amei... e o meu amor foi um crime monstruoso que a sociedade não perdoa.</p>
+                    <p>Vivia na Inglaterra, numa antiga quinta isolada. Ali conheci Ângela, uma criatura pura e celestial como um anjo de Milton. Apaixonei-me por ela com todo o delírio da minha alma. Ela correspondia à minha paixão com igual ardor. Vivemos meses num paraíso de volúpia e poética demência.</p>
+                    <p>Uma noite, enquanto dormíamos enlaçados, fomos surpreendidos pelo meu pai. Ao ver-nos juntos, o velho empalideceu, o seu rosto transfigurou-se de horror e desespero. Com uma voz que parecia vir do túmulo, ele gritou: "Malditos! Que fizestes? Bertram, ela é tua irmã!"</p>
+                    <p>A palavra ecoou no quarto como um trovão. Ângela despertou, ouviu a terrível revelação e deu um grito agudo que jamais esquecerei. Sem dizer uma palavra, ela saltou do leito, correu até à janela e atirou-se no abismo da ravina que ladeava o castelo.</p>
+                    <p>Ouvi o baque surdo do seu corpo nas pedras lá embaixo. Corri, mas já era tarde. O seu corpo estava despedaçado. Desde esse dia, vagueio pelo mundo com a marca de Caim na testa, procurando no vinho e no vício o esquecimento que só a morte me dará.</p>
+                </section>
+
+                <section id="gennaro">
+                    <h2>III — Gennaro</h2>
+                    <p>Eu era pintor em Veneza. A minha vida era a arte, os meus sonhos eram as formas puras dos clássicos. Até ao dia em que conheci Náous. Ela era a esposa de um nobre rico e ciumento, o conde de Marin.</p>
+                    <p>Fui contratado para pintar o retrato da condessa. A cada sessão de pintura, o veneno do amor infiltrava-se nos nossos corações. Ela era linda, com uma beleza sensual e fatal. Tornamo-nos amantes no próprio palácio do conde, sob o seu próprio teto.</p>
+                    <p>Mas o conde descobriu a nossa traição. Numa noite escura, quando me preparava para saltar do balcão do quarto de Náous para a minha gôndola, fui cercado por esbirros armados. Lutei como um leão, matei dois deles e consegui escapar, mas Náous ficou nas mãos do marido.</p>
+                    <p>Alguns dias depois, recebi uma carta secreta dela, pedindo-me que a salvasse, pois o conde a mantinha prisioneira e a envenenava aos poucos. Invadi o palácio à noite. Encontrei-a agonizante no seu leito. Com lágrimas de sangue, apelei para que fugíssemos. Ela sorriu amargamente e disse-me: "Já é tarde, Gennaro... O veneno corre-me nas veias. Mas tu não viverás sem mim!"</p>
+                    <p>Antes que eu pudesse reagir, ela forçou-me a beber do mesmo cálice que estava na sua mesa de cabeceira. O líquido queimou-me a garganta. Ela morreu nos meus braços. Eu, contudo, por uma fatalidade do destino ou por uma dose insuficiente, sobrevivi. Mas o veneno destruiu-me a alma e deixou-me esta febre eterna que só o álcool consegue acalmar.</p>
+                </section>
+                
+                <section id="claudios-hermann">
+                    <h2>IV — Claudius Hermann</h2>
+                    <p>Vós falais de amor e de morte, mas o jogo é uma paixão mais devoradora que todas as mulheres do mundo. Eu era um jogador compulsivo. Em Paris, perdi fortunas inteiras numa única noite, nos antros clandestinos do Palais-Royal.</p>
+                    <p>Uma noite, reduzido à miséria absoluta, joguei a minha última moeda contra um homem misterioso, alto, pálido, com um olhar frio como o aço. Perdi. Sem mais nada para apostar, apostei a minha própria honra, a minha vida e, por fim, a mulher que me amava, a jovem e inocente Eleonora.</p>
+                    <p>A sorte continuou a ser-me adversa. Perdi tudo. O homem ergueu-se com um sorriso mefistofélico e exigiu o pagamento do penhor. Tomado por uma fúria insana, acusei-o de batota e desafiei-o para um duelo imediato no Bois de Boulogne.</p>
+                    <p>Lutamos à espada sob a chuva miúda da madrugada. Passei-lhe a minha lâmina pelo peito. Ao cair exanime, ele olhou para mim e gargalhou: "Mataste-me, Claudius... mas a tua Eleonora já não te pertence. Antes de vir para este duelo, vendi-a a um bordel de marinheiros!"</p>
+                    <p>Corri desesperadamente para a cidade, mas quando a encontrei, a desgraçada já se tinha envenenado para escapar à desonra. Olhei para o seu cadáver frio e percebi que o jogo me tinha tirado a alma.</p>
+                </section>
+                
+                <section id="johann">
+                    <h2>V — Johann</h2>
+                    <p>A minha história é a mais repugnante de todas vós. É a história da decadência humana no seu grau mais abjeto. Eu não amei anjos nem condessas; o meu destino arrastou-me para as sarjetas e para as tavernas do baixo mundo.</p>
+                    <p>Numa noite de orgia num lupanar de Amsterdão, embriaguei-me ao ponto de perder a razão. No meio da escuridão e da confusão de corpos e fumaça, cometi atos de que a minha memória se envergonha e que a minha língua recusa narrar em detalhe.</p>
+                    <p>Na manhã seguinte, ao acordar da estupefação do álcool, vi ao meu lado o corpo inerte de uma jovem desgraçada. Reconheci no seu rosto devastado pelo vício os traços da minha própria filha, a quem eu tinha abandonado anos antes na miséria!</p>
+                    <p>Ela abriu os olhos, reconheceu-me e, num acesso de loucura e vergonha, cravou uma adaga no próprio peito antes que eu a pudesse deter. O seu sangue espirrou sobre as minhas mãos. É este sangue que tento lavar todas as noites com o vinho que bebo com todos vós!</p>
+                </section>
+
+                <section id="ultimo-canto">
+                    <h2>Último Canto</h2>
+                    <p>A última narrativa calou-se. Um silêncio sepulcral reinou na taverna. As velas apagavam-se uma a uma, deitando um fumo denso e acre. Pelas frestas das janelas, os primeiros raios pálidos da manhã começavam a filtrar-se, dissipando as sombras da noite.</p>
+                    <p>Os cinco companheiros olhavam-se uns aos outros com rostos lívidos, gotejantes de suor frio, surpresos e aterrorizados com as abominações que tinham confessado no delírio da embriaguez.</p>
+                    <p>— A noite acabou... — murmurou Solfieri, erguendo-se cambaleante. — O sol desponta como um olho de fogo para julgar os nossos crimes. A comédia da noite terminou!</p>
+                    <p>Eles saíram da taverna para a rua fria e deserta. O ar da manhã atingiu-os como um golpe. Cada um tomou um rumo diferente, desaparecendo na névoa matutina, carregando consigo os seus fantasmas e a maldição das suas memórias, até que a morte os viesse libertar da grande taverna da vida.</p>
+                </section>
+            </main>
+
+            <footer>
+                <a href="livros.html">← Voltar para a página de livros</a> | 
+                <a href="index.html">🏠 Voltar para o Início</a>
+            </footer>
+
+        </div>
+    </div>
+
+</body>
+</html>

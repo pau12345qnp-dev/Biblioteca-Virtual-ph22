@@ -1,0 +1,286 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Virtual - Criar Conta</title>
+    <!-- Link para a folha de estilo externa -->
+    <link rel="stylesheet" href="estilo.css">
+    <style>
+
+        /* CONFIGURAÇÃO GERAL */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #eee9df;
+            color: #333;
+            font-family: Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* CABEÇALHO */
+        header {
+            background-color: #263c50;
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        /* MENU */
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav ul li {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        nav a:hover,
+        nav a.ativo {
+            background-color: #d4a373;
+            color: #263c50;
+        }
+
+        /* ÁREA PRINCIPAL */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        /* CARTÃO DE CADASTRO */
+        .cadastro-container {
+            background-color: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* TÍTULO */
+        .cadastro-titulo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .cadastro-titulo h2 {
+            color: #263c50;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .cadastro-titulo p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        /* CAMPOS DO FORMULÁRIO */
+        .form-grupo {
+            margin-bottom: 22px;
+        }
+
+        .form-grupo label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #263c50;
+        }
+
+        .form-grupo input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-grupo input:focus {
+            border-color: #d4a373;
+            box-shadow: 0 0 5px rgba(212, 163, 115, 0.5);
+        }
+
+        /* BOTÃO CADASTRAR */
+        .btn-enviar {
+            width: 100%;
+            padding: 14px;
+            background-color: #263c50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-enviar:hover {
+            background-color: #d4a373;
+            color: #263c50;
+        }
+
+        /* LINK DE VOLTAR */
+        .voltar {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .voltar a {
+            color: #a66b36;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .voltar a:hover {
+            text-decoration: underline;
+        }
+
+        /* RODAPÉ */
+        footer {
+            background-color: #263c50;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            font-size: 14px;
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 600px) {
+
+            header {
+                padding: 20px 10px;
+            }
+
+            header h1 {
+                font-size: 26px;
+            }
+
+            nav ul {
+                gap: 8px;
+            }
+
+            nav a {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+
+            .cadastro-container {
+                padding: 25px 20px;
+            }
+
+            main {
+                padding: 30px 15px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Biblioteca Virtual</h1>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="livros.html">Livros</a></li>
+                <li><a href="contato.html">Contato</a></li>
+                <li><a href="criar-conta.html" class="ativo">Criar Conta</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="cadastro-container">
+
+            <div class="cadastro-titulo">
+                <h2>Crie sua Conta</h2>
+
+                <p>
+                    Faça parte da nossa Biblioteca Virtual!
+                    Cadastre-se para ter acesso ao nosso acervo.
+                </p>
+            </div>
+
+            <form action="#" method="POST">
+
+                <div class="form-grupo">
+                    <label for="nome">Nome Completo:</label>
+                    <input type="text"
+                           id="nome"
+                           name="nome"
+                           placeholder="Digite seu nome completo"
+                           required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="email">E-mail:</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="seu-email@exemplo.com"
+                           required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="senha">Senha:</label>
+                    <input type="password"
+                           id="senha"
+                           name="senha"
+                           placeholder="Crie uma senha forte"
+                           required>
+                </div>
+
+                <button type="submit" class="btn-enviar">
+                    Cadastrar
+                </button>
+
+            </form>
+
+            <p class="voltar">
+                Já tem uma conta?
+                <a href="index.html">Voltar para a página inicial</a>
+            </p>
+
+        </section>
+
+    </main>
+
+    
+
+</body>
+</html>

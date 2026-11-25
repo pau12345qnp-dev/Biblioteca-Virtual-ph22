@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contato</title>
+    <!-- Ícones via FontAwesome (Opcional, mas melhora o visual) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Configurações Globais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #dfd5ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Cartão Container */
+        .card-contato {
+            background: #ffffff;
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #332d56;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        /* Lista de Contatos */
+        .lista-contatos {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .item-contato {
+            background: #f8f6ff;
+            border: 1px solid #e2d9f8;
+            padding: 14px 18px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            gap: 12px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .item-contato:hover {
+            transform: translateY(-2px);
+            border-color: #7c5cbf;
+        }
+
+        .item-contato i {
+            font-size: 1.3rem;
+            color: #6b46c1;
+        }
+
+        .info-contato span {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .info-contato a {
+            color: #2d3748;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+
+        .info-contato a:hover {
+            color: #6b46c1;
+            text-decoration: underline;
+        }
+
+        /* Botão Voltar */
+        .btn-voltar {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            background-color: #6b46c1;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-voltar:hover {
+            background-color: #553c9a;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="card-contato">
+        <h1>Entre em contato conosco!</h1>
+
+        <ul class="lista-contatos">
+            <!-- Telefone / WhatsApp -->
+            <li class="item-contato">
+                <i class="fa-brands fa-whatsapp"></i>
+                <div class="info-contato">
+                    <span>Telefone / WhatsApp</span>
+                    <a href="https://wa.me/5561981244792" target="_blank">(61) 98124-4792</a>
+                </div>
+            </li>
+
+            <!-- E-mail -->
+            <li class="item-contato">
+                <i class="fa-regular fa-envelope"></i>
+                <div class="info-contato">
+                    <span>E-mail</span>
+                    <a href="mailto:pauloinf1010@gmail.com">pauloinf1010@gmail.com</a>
+                </div>
+            </li>
+        </ul>
+
+        <footer>
+            <a href="index.html" class="btn-voltar">
+                <i class="fa-solid fa-arrow-left"></i> Voltar para o Início
+            </a>
+        </footer>
+    </main>
+
+</body>
+</html>

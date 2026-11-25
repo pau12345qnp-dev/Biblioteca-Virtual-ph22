@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Alienista - Machado de Assis | Leitura</title>
+    
+    <!-- CSS Interno para o Formato de Livro Virtual (E-reader) -->
+    <style>
+        :root {
+            --bg-cor: #f7f3ec;
+            --papel-cor: #ffffff;
+            --texto-principal: #2c2c2c;
+            --texto-secundario: #555555;
+            --cor-primaria: #1e3a8a;
+            --cor-hover: #2563eb;
+            --borda-cor: #e2d9cd;
+            --sombra: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    body {
+            /* FUNDO DA PÁGINA */
+
+            background-attachment: scroll;
+            margin: 0;
+            min-height: 100vh;
+            background-image:
+        linear-gradient(rgba(10, 35, 55, 0.45), rgba(10, 35, 55, 0.45)),
+        url("https://images.unsplash.com/photo-1507842217343-583bb7270b66");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+
+           
+            color: var(--texto-principal);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            display: flex;
+            min-height: 100vh;
+     }
+
+        /* Barra de Navegação Lateral (Sumário Fixo) */
+        aside.sumario-lateral {
+            width: 300px;
+            background-color: var(--papel-cor);
+            border-right: 1px solid var(--borda-cor);
+            padding: 30px 20px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            box-shadow: var(--sombra);
+        }
+
+        aside.sumario-lateral h3 {
+            font-size: 1.2rem;
+            color: var(--cor-primaria);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--cor-primaria);
+            padding-bottom: 8px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        aside.sumario-lateral ul {
+            list-style: none;
+        }
+
+        aside.sumario-lateral li {
+            margin-bottom: 10px;
+        }
+
+        aside.sumario-lateral a {
+            text-decoration: none;
+            color: var(--texto-secundario);
+            font-size: 0.9rem;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            transition: color 0.2s, padding-left 0.2s;
+            display: block;
+        }
+
+        aside.sumario-lateral a:hover {
+            color: var(--cor-hover);
+            padding-left: 5px;
+        }
+
+        /* Container Principal da Página de Leitura */
+        .livro-container {
+            margin-left: 300px;
+            flex: 1;
+            padding: 50px 80px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pagina-livro {
+            background-color: var(--papel-cor);
+            width: 100%;
+            max-width: 850px;
+            padding: 60px 80px;
+            box-shadow: var(--sombra);
+            border-radius: 4px;
+            border: 1px solid var(--borda-cor);
+        }
+
+        /* Cabeçalho do Livro */
+        .cabecalho-livro {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 2px solid var(--borda-cor);
+            padding-bottom: 25px;
+        }
+
+        .cabecalho-livro h1 {
+            font-size: 2.5rem;
+            color: var(--cor-primaria);
+            margin-bottom: 5px;
+            font-family: 'Georgia', serif;
+        }
+
+        .cabecalho-livro h2 {
+            font-size: 1.2rem;
+            color: var(--texto-secundario);
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        .botoes-topo {
+            margin-bottom: 30px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .botoes-topo a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+            margin-right: 15px;
+        }
+
+        .botoes-topo a:hover {
+            text-decoration: underline;
+        }
+
+        /* Capítulos e Seções */
+        main section {
+            margin-bottom: 60px;
+            padding-top: 20px;
+        }
+
+        main section h2 {
+            font-size: 1.5rem;
+            color: var(--cor-primaria);
+            text-align: center;
+            margin-bottom: 5px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        .epigrafe {
+            text-align: center;
+            font-style: italic;
+            color: var(--texto-secundario);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+            text-indent: 1.5em; /* Recuo clássico de parágrafo literário */
+        }
+
+        /* Rodapé */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--borda-cor);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        footer a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsividade para Dispositivos Móveis */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            aside.sumario-lateral {
+                position: relative;
+                width: 100%;
+                height: auto;
+                box-shadow: none;
+            }
+            .livro-container {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .pagina-livro {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sumário Fixo Estilo E-Reader na Lateral -->
+    <aside class="sumario-lateral">
+        <h3>Sumário</h3>
+        <ul>
+            <li><a href="#capitulo1">I - Casa de Orates</a></li>
+            <li><a href="#capitulo2">II - Tormenta de Cérebros</a></li>
+            <li><a href="#capitulo3">III - Deus Sabe o que Faz!</a></li>
+            <li><a href="#capitulo4">IV - Uma Teoria Nova</a></li>
+            <li><a href="#capitulo5">V - A Revolta das Canjicas</a></li>
+            <li><a href="#capitulo6">VI - A Batalha</a></li>
+            <li><a href="#capitulo7">VII - A Conversão de Porfírio</a></li>
+            <li><a href="#capitulo8">VIII - Resposta ao Senado</a></li>
+            <li><a href="#capitulo9">IX - A Grande Ilusão</a></li>
+            <li><a href="#capitulo10">X - A Nova Doutrina</a></li>
+            <li><a href="#capitulo11">XI - O Reverso da Medalha</a></li>
+            <li><a href="#capitulo12">XII - O Fim do Pesadelo</a></li>
+            <li><a href="#capitulo13">XIII - O Alienista</a></li>
+        </ul>
+    </aside>
+
+    <!-- Miolo do Livro -->
+    <div class="livro-container">
+        <div class="pagina-livro">
+            
+            <div class="botoes-topo">
+                <a href="livros.html">← Voltar para a página de livros</a>
+                <a href="index.html">🏠 Voltar para o Início</a>
+            </div>
+
+            <header class="cabecalho-livro">
+                <h1>O Alienista</h1>
+                <h2>Machado de Assis</h2>
+            </header>
+
+            <main>
+                <section id="capitulo1">
+                    <h2>Capítulo I</h2>
+                    <p class="epigrafe">De Como Itaguaí Ganhou Uma Casa de Orates</p>
+                    <p>As crônicas da vila de Itaguaí dizem que o médico Simão Bacamarte foi um dos maiores de Portugal, do Brasil e das Espanhas. Estudara em Coimbra e em Pádua. Aos trinta e quatro anos regressou ao Brasil, não podendo el-rei alcançar dele que se ficasse em Coimbra, regendo a universidade, ou em Lisboa, administrando os negócios da monarquia.</p>
+                    <p>— A ciência — disse ele a sua majestade — é o meu único ofício; Portugal é a minha terra natal.</p>
+                    <p>El-rei, vendo que não podia demovê-lo do seu propósito, atendeu ao pedido que ele lhe fez de o deixar ir exercer a medicina em Itaguaí. Escolhera essa vila porque lhe pareceu a mais apropriada aos seus estudos, e também porque nela residia um seu tio, o padre Lopes, vigário da paróquia.</p>
+                    <p>Simão Bacamarte era homem de ciência, e só de ciência. A mulher, D. Edivirges, a quem ele tomara por esposa aos quarenta anos, não era bonita nem simpática. Um dos tios do médico, incumbido de lhe arranjar casamento, propusera-lhe essa senhora, observando que era de boa índole e muito ajustada para mãe de família.</p>
+                    <p>— D. Edivirges — respondeu o alienista — reúne condições fisiológicas notáveis: digestão excelente, braços fortes e quadris largos. Não é bonita, mas é sadia.</p>
+                    <p>Casaram-se. Ao fim de dous anos, a consorte de Simão Bacamarte não lhe dera nenhum filho. A ciência começou a preocupar-se com isso. O médico examinou a mulher com rigoroso cuidado, submeteu-a a um regime especial e a um tratamento severo, mas sem resultado. D. Edivirges continuou estéril. Simão Bacamarte conformou-se; era um sábio, sabia que a natureza tem os seus mistérios e os seus limites.</p>
+                    <p>Contudo, a ideia de estudar as moléstias da alma, de procurar a cura das loucuras, não o deixava em paz. A alienação mental era então uma terra quase incógnita. Os loucos viviam em suas casas, a cargo da família, ou, quando perigosos, trancados em sótãos e senzalas. Não havia no Brasil um estabelecimento especial para a recolha e tratamento de tais enfermos.</p>
+                    <p>Simão Bacamarte resolveu criar um. Propôs à Câmara da vila a construção de um edifício destinado aos loucos de Itaguaí e das vilas vizinhas. A proposta foi aceita com entusiasmo. A Câmara concedeu o terreno, autorizou a cobrança de um imposto especial para custear a obra e confiou a direção de tudo ao alienista.</p>
+                    <p>O edifício foi erguido no lugar mais aprazível da vila. Chamou-se Casa Verde, por causa da cor das janelas, que eram pintadas dessa cor. O dia da inauguração foi uma festa memorável. O padre Lopes abençoou as paredes, o presidente da Câmara fez um discurso e o povo aclamou Simão Bacamarte como o maior benfeitor da humanidade.</p>
+                </section>
+
+                <section id="capitulo2">
+                    <h2>Capítulo II</h2>
+                    <p class="epigrafe">Tormenta de Cérebros</p>
+                    <p>Entraram os primeiros loucos. A princípio foram poucos: dous ou três casos de mania furiosa, um de melancolia profunda e um rapaz que se dizia o imperador da China. Simão Bacamarte internou-os a todos, estudou-os minuciosamente, anotou os seus sintomas e submeteu-os a tratamentos diversos.</p>
+                    <p>Mas a ambição do médico não se limitava a esses casos vulgares. Ele queria aprofundar-se no estudo da loucura, descobrir a sua causa primeira, traçar as suas fronteiras exatas. Dizia aos seus amigos:</p>
+                    <p>— A razão é o estado normal do homem. A loucura é o desvio da razão. A minha missão é alargar os limites da loucura para melhor definir o domínio da razão.</p>
+                    <p>E começou a ver loucura em tudo. Um morador de Itaguaí, de nome Costa, homem estimado por todos, perdera a sua fortuna a fazer empréstimos sem juros e sem garantias a quem quer que lhe pedisse. Simão Bacamarte mandou recolhê-lo à Casa Verde.</p>
+                    <p>— Este homem é um louco — declarou o médico. — A prodigalidade sem limites é uma forma de alienação. Dar dinheiro a quem não o restitui é um ato contrário à razão.</p>
+                    <p>A vila ficou maravilhada e um pouco assustada. Mas o médico não parou aí. Poucos dias depois, foi a vez de um tal Coelho, sujeito pacato, que tinha a mania de citar frases em latim em todas as ocasiões, sem as compreender bem.</p>
+                    <p>— Perturbação da linguagem e da razão — sentenciou o alienista, e trancou-o na Casa Verde.</p>
+                    <p>Seguiu-se a viúva Crispim, mulher de virtude exemplar, que passava os dias a chorar a morte do marido e a rezar pela sua alma, descurando a casa e os filhos.</p>
+                    <p>— Melancolia crônica com fixação obsessiva — disse Simão Bacamarte. Mais uma recolhida.</p>
+                    <p>Em poucos meses, a Casa Verde estava povoada. Havia nela homens e mulheres de todas as idades e de todas as classes sociais. O povo começou a murmurar. Diziam que o médico estava a enlouquecer e que ninguém na vila se achava seguro.</p>
+                </section>
+
+                <section id="capitulo3">
+                    <h2>Capítulo III</h2>
+                    <p class="epigrafe">Deus Sabe o que Faz!</p>
+                    <p>A mulher do alienista, D. Edivirges, começou a ter medo do marido. Vendo que ele recolhia à Casa Verde pessoas que a todos pareciam perfeitamente juizosas, receou que a sua vez também chegasse. Uniu-se ao vigário, o padre Lopes, para tentar moderar o zelo do alienista.</p>
+                    <p>— Meu esposo — disse-lhe ela certo dia —, não achas que estás a ir longe demais? A vila está assustada. Já não há quem saia à rua sem medo de ser levado para a Casa Verde.</p>
+                    <p>Simão Bacamarte olhou para ela com gravidade.</p>
+                    <p>— A ciência não tem medo, D. Edivirges. A ciência procura a verdade. Se a verdade assusta a ignorância, tanto pior para a ignorância.</p>
+                    <p>— Mas, doutor — interveio o padre Lopes —, o senhor recolheu o boticário Crispim Soares, que é um homem de bem, cumpridor dos seus deveres, cidadão respeitável...</p>
+                    <p>— Crispim Soares — respondeu o alienista — padece de uma hipertrofia da vaidade. Acredita ser o homem mais importante da vila por causa de uma medalha que recebeu do governador. Essa sobrestimação de si mesmo é um sintoma claro de loucura moral.</p>
+                    <p>— E o alfaiate? — perguntou a esposa.</p>
+                    <p>— O alfaiate tem a mania das grandezas. Afirma que pode vestir o papa melhor do que os alfaiates de Roma. É um delírio sistemático.</p>
+                    <p>O padre suspirou e disse:</p>
+                    <p>— Deus sabe o que faz!</p>
+                    <p>Simão Bacamarte retorquiu friamente:</p>
+                    <p>— Deus criou o universo; a mim cumpre-me estudar a mente humana. Cada um no seu ofício.</p>
+                </section>
+
+                <section id="capitulo4">
+                    <h2>Capítulo IV</h2>
+                    <p class="epigrafe">Uma Teoria Nova</p>
+                    <p>A população de Itaguaí estava dividida. Uns achavam que o médico era um sábio extraordinário, que via mais longe do que os outros homens; outros sustentavam que ele era um louco perigoso que devia ser destituído e preso.</p>
+                    <p>Entretanto, Simão Bacamarte continuava os seus estudos. Uma noite, chamou o boticário (que fora libertado por ter demonstrado um momento de extrema modéstia) e disse-lhe:</p>
+                    <p>— Meu caro Crispim Soares, cheguei a uma conclusão de vasta importância. Até hoje supunha-se que a loucura era uma pequena ilha no meio do oceano da razão. Engano! A loucura é um oceano imenso que cerca uma pequena ilha de razão.</p>
+                    <p>O boticário abriu a boca sem conseguir articular palavra.</p>
+                    <p>— Sim — continuou o alienista —, a razão é a exceção; a loucura, a regra. Os homens que consideramos normais são apenas doentes cuja loucura ainda não se manifestou plenamente ou reveste formas aceitas pela convenção social. De hoje em diante, a minha doutrina é esta: tudo o que desvia da perfeita neutralidade e do perfeito equilíbrio mental é loucura.</p>
+                    <p>Com esta nova teoria, o número de internados multiplicou-se rapidamente. Qualquer desvio do comportamento mediano tornou-se motivo para internação. Quem era muito generoso era louco; quem era muito avarento, louco também. O homem extraordinariamente honesto era recolhido por desvio da norma social; o mentiroso compulsivo ia pelo mesmo caminho.</p>
+                    <p>A Casa Verde teve de ser ampliada. Construíram-se novos pavimentos, novos pátios, novas enfermarias. Mais de metade da população de Itaguaí estava trancada na Casa Verde.</p>
+                </section>
+
+                <section id="capitulo5">
+                    <h2>Capítulo V</h2>
+                    <p class="epigrafe">A Revolta das Canjicas</p>
+                    <p>O descontentamento geral atingiu o ponto de ebulição. Um barbeiro da vila, chamado Porfírio, homem ambicioso e demagogo, resolveu aproveitar a indignação do povo para liderar uma revolta contra o alienista e contra a Câmara Municipal, que o apoiava.</p>
+                    <p>Porfírio reuniu a população na praça principal e fez um discurso inflamado:</p>
+                    <p>— Cidadãos de Itaguaí! Até quando vamos tolerar este tirano? Simão Bacamarte prendeu os nossos pais, as nossas mães, os nossos filhos e os nossos amigos! A Casa Verde é uma bastilha que ameaça a liberdade de todos nós! A Câmara atura esta tirania porque recebe os dinheiros dos impostos! É preciso acabar com isto! Viva a liberdade! Abaixo a Casa Verde!</p>
+                    <p>O povo, entusiasmado, aclamou Porfírio. Como o barbeiro tinha o apelido de "Canjica", os seus partidários ficaram conhecidos como os Canjicas.</p>
+                    <p>Uma multidão armada de paus, pedras e espingardas marchou em direção à Casa Verde. Ao chegar ao edifício, Porfírio adiantou-se e bateu à porta com força.</p>
+                    <p>Simão Bacamarte apareceu à janela do segundo andar, sereno e calmo, vestindo o seu jaleco de veludo.</p>
+                    <p>— Que desejais? — perguntou ele com voz firme.</p>
+                    <p>— Exigimos a libertação imediata de todos os presos da Casa Verde e a demolição deste edifício abominável! — gritou Porfírio, aclamado pela multidão.</p>
+                    <p>— O que pedis é impossível — respondeu o alienista. — A ciência não recebe ordens da turba. Os doentes que aqui estão permanecem por necessidade terapêutica. Retirai-vos em paz.</p>
+                    <p>A multidão rugiu de raiva e preparou-se para invadir o prédio. Nesse momento, chegaram as tropas da força pública enviadas pelo presidente da Câmara para defender o alienista.</p>
+                </section>
+
+                <section id="capitulo6">
+                    <h2>Capítulo VI</h2>
+                    <p class="epigrafe">A Batalha</p>
+                    <p>A batalha entre os Canjicas e a força pública foi curta, mas violenta. No início, as tropas conseguiram conter os revoltosos, mas a multidão, em grande número e enfurecida, acabou por sobrepujar os soldados. O comandante da força pública foi derrubado do cavalo e os seus homens dispersaram-se.</p>
+                    <p>Porfírio e os Canjicas eram agora os donos da situação. Vencedores, marcharam sobre a sede da Câmara Municipal. O presidente e os vereadores, aterrorizados, fugiram ou esconderam-se. Porfírio tomou posse do edifício do governo local e declarou-se chefe do novo governo de Itaguaí.</p>
+                    <p>A primeira medida de Porfírio como governante foi nomear os seus amigos para os cargos públicos. Em seguida, mandou chamar Simão Bacamarte.</p>
+                    <p>O alienista apresentou-se diante do novo chefe da vila com a mesma dignidade e serenidade de sempre. Não demonstrava o menor temor.</p>
+                    <p>— Doutor Simão Bacamarte — disse Porfírio —, o povo triunfou. A tirania acabou. Exijo que me entregue as chaves da Casa Verde para que eu possa libertar as vítimas da sua extravagância.</p>
+                    <p>Simão Bacamarte olhou fixamente para o novo governante e respondeu:</p>
+                    <p>— O senhor é agora o chefe do governo, mas a ciência não reconhece governos políticos; reconhece apenas a verdade. A Casa Verde é uma instituição científica. Não entregarei as chaves. Se o senhor quiser usá-las, terá de as tomar pela força. Mas advirto-o de que estará a cometer um crime contra a ciência e contra a humanidade.</p>
+                    <p>Porfírio hesitou. A atitude inabalável do médico impressionou-o. Além disso, o barbeiro, agora no poder, começava a ver as coisas de outra perspetiva. Pensou que, se fechasse a Casa Verde, perderia o apoio daqueles que temiam os verdadeiros loucos; e se se aliasse ao alienista, poderia consolidar o seu poder.</p>
+                </section>
+
+                <section id="capitulo7">
+                    <h2>Capítulo VII</h2>
+                    <p class="epigrafe">A Conversão de Porfírio</p>
+                    <p>Três dias depois da revolta, para espanto de toda a vila, Porfírio foi visto a entrar na casa de Simão Bacamarte, não para o prender, mas para conferenciar com ele a sós.</p>
+                    <p>— Doutor — disse o barbeiro —, refliti muito sobre o nosso caso. Compreendo agora que a sua obra é de grande utilidade pública. Não quero destruí-la; quero apenas que ela seja conduzida com mais prudência.</p>
+                    <p>— A prudência da ciência é o rigor — replicou o médico.</p>
+                    <p>— Sem dúvida, mas precisamos de manter a ordem na vila. Se o doutor consentir em libertar algumas pessoas de famílias influentes, eu poderei manter o povo calmo e garantir-lhe o orçamento necessário para a Casa Verde.</p>
+                    <p>Simão Bacamarte olhou para Porfírio com profunda atenção clínica. Notou a mudança súbita de atitude, a ambição desmedida oculta sob o véu do interesse público, a vaidade de mandar e o medo de perder a autoridade recém-adquirida.</p>
+                    <p>— A sua proposta é interessante — disse o alienista —, mas revela uma grave perturbação da faculdade moral. O senhor trocou os seus princípios políticos em três dias por causa da ambição do poder. Isto demonstra uma instabilidade de caráter que roça pela alienação.</p>
+                    <p>Porfírio empalideceu:</p>
+                    <p>— O que quer dizer com isso?</p>
+                    <p>— Quero dizer que o senhor está doente. Precisa de tratamento.</p>
+                    <p>Antes que Porfírio pudesse reagir, Simão Bacamarte chamou os seus enfermeiros, que estavam de prontidão na sala ao lado. Porfírio foi agarrado, subjugado e levado diretamente para a Casa Verde.</p>
+                    <p>A vila ficou estupefakta. O líder da revolta, o novo chefe do governo, fora internado pelo alienista na mesma instituição que prometera destruir!</p>
+                </section>
+
+                <section id="capitulo8">
+                    <h2>Capítulo VIII</h2>
+                    <p class="epigrafe">Resposta ao Senado</p>
+                    <p>A internação de Porfírio causou um novo escândalo, mas desta vez não houve revolta. O povo, privado do seu líder e atemorizado pela ousadia do médico, submeteu-se. A antiga Câmara voltou ao poder e apressou-se a renovar a sua confiança em Simão Bacamarte.</p>
+                    <p>Entretanto, o alienista continuava as suas pesquisas. O número de recolhidos atingira a cifra assustadora de quatro quintos da população de Itaguaí. A vila parecia um deserto; nas ruas viam-se apenas os raros habitantes que ainda não tinham sido julgados loucos, e estes andavam de cabeça baixa, temendo a todo o momento serem interpelados pelos enfermeiros da Casa Verde.</p>
+                    <p>A economia da vila estava paralisada. O comércio fechara as portas, os campos estavam descultivados, a administração pública não funcionava.</p>
+                    <p>O conselho da vila (o senado) enviou uma comissão a Simão Bacamarte para lhe pedir explicações e rogar-lhe que reconsiderasse a sua conduta.</p>
+                    <p>— Doutor — disse o porta-voz da comissão —, a vila está a morrer. Quase todos os nossos cidadãos estão trancados na Casa Verde. Quem vai trabalhar? Quem vai pagar os impostos? Pedimos-lhe misericórdia!</p>
+                    <p>Simão Bacamarte ouviu-os com paciência e respondeu:</p>
+                    <p>— Meus senhores, a ciência não tem coração; tem apenas cérebro. Se quatro quintos da população são loucos, a minha obrigação é recolhê-los e tratá-los. Não posso sacrificar a verdade científica às conveniências do comércio ou da administração. Contudo, posso dar-vos uma boa notícia: estou prestes a concluir as minhas observações sobre este vasto grupo de enfermos e é possível que, em breve, a minha teoria sofra uma grande modificação.</p>
+                    <p>A comissão retirou-se sem saber se devia ter esperança ou desespero.</p>
+                </section>
+
+                <section id="capitulo9">
+                    <h2>Capítulo IX</h2>
+                    <p class="epigrafe">A Grande Ilusão</p>
+                    <p>Poucos dias depois de receber a comissão do senado, Simão Bacamarte convocou a imprensa (o único jornal da vila) e as autoridades para fazer um comunicado solene.</p>
+                    <p>— Meus senhores — declarou o alienista —, venho anunciar-vos o resultado final das minhas investigações. A minha primeira teoria, segundo a qual a loucura era a regra e a razão a exceção, revelou-se errada.</p>
+                    <p>Um murmúrio de surpresa e esperança percorreu a assistência.</p>
+                    <p>— Sim — continuou o médico —, cometi um erro fundamental de método. Ao considerar loucura qualquer desvio da perfeita neutralidade mental, esqueci-me de que o espírito humano é naturalmente imperfeito e desequilibrado. O desequilíbrio é a condição normal do homem. Portanto, os verdadeiramente loucos não são os imperfeitos, mas sim os perfeitos!</p>
+                    <p>A assistência olhou para ele sem compreender.</p>
+                    <p>— Explico-me — disse Bacamarte. — A raridade não é o desequilíbrio; a raridade é o perfeito equilíbrio de todas as faculdades mentais e morais. O homem impecável, o homem sem defeito, o homem perfeitamente modesto, perfeitamente justo, perfeitamente sereno, esse sim é o verdadeiro monstro psicológico, o verdadeiro louco!</p>
+                    <p>Consequentemente, Simão Bacamarte ordenou a imediata libertação de todos os internados na Casa Verde. Porfírio, o boticário, o alfaiate, a viúva Crispim e centenas de outros saíram para a rua em triunfo. A vila explodiu de alegria. A Casa Verde esvaziara-se.</p>
+                </section>
+
+                <section id="capitulo10">
+                    <h2>Capítulo X</h2>
+                    <p class="epigrafe">A Nova Doutrina</p>
+                    <p>No entanto, a Casa Verde não ficou vazia por muito tempo. Se a nova doutrina do alienista estava certa, cumpria-lhe agora procurar os verdadeiros loucos: aqueles que possuíam virtudes perfeitas e inabaláveis.</p>
+                    <p>Simão Bacamarte começou a vasculhar a vila em busca de espécimes dessa rara espécie de alienados.</p>
+                    <p>O primeiro a ser internado foi o vereador Galvão, homem famoso na vila por ser absolutamente incorruptível. Galvão nunca aceitara um suborno, nunca favorecera um amigo na administração e tomava todas as suas decisões com rigorosa e fria justiça.</p>
+                    <p>— Um homem sem nenhuma parcialidade, sem nenhum afeto humano, sem nenhuma fraqueza — disse Simão Bacamarte. — É um caso patente de desequilíbrio por excesso de perfeição moral. Para a Casa Verde!</p>
+                    <p>Seguiu-se o padre Lopes. O vigário fora sempre um homem de fé inabalável, sem dúvidas, sem vaidade, cumpridor exemplar dos seus deveres pastorais.</p>
+                    <p>— Perfeição espiritual absoluta — sentenciou o médico. — Trancai-o.</p>
+                    <p>Em seguida, o alienista recolheu um jovem da vila que se destacava por uma modéstia tão sincera e profunda que nunca aceitava um elogio sem corar de vergonha.</p>
+                    <p>— Modéstia excessiva, fora dos padrões humanos — disse o sábio. — Internado.</p>
+                    <p>Em poucas semanas, Simão Bacamarte tinha trancado na Casa Verde todos os homens e mulheres de virtude ilibada, perfeição moral ou modéstia exemplar que conseguira encontrar em Itaguaí. Eram dezoito pessoas ao todo.</p>
+                </section>
+
+                <section id="capitulo11">
+                    <h2>Capítulo XI</h2>
+                    <p class="epigrafe">O Reverso da Medalha</p>
+                    <p>Simão Bacamarte dedicou-se com ardor ao tratamento desses dezoito doentes especiais. O seu objetivo era restaurar neles o saudável desequilíbrio humano, introduzindo nas suas mentes os defeitos e fraquezas que lhes faltavam.</p>
+                    <p>Para curar o vereador Galvão da sua justiça inflexível, o médico começou a dar-lhe pequenas vantagens pessoais e a incitá-lo à vaidade. Ao fim de algum tempo, Galvão aceitou um pequeno favor para um parente.</p>
+                    <p>— Está salvo! — exclamou o alienista, cheio de júbilo. — Recuperou o egoísmo humano! Está curado!</p>
+                    <p>Galvão foi imediatamente libertado.</p>
+                    <p>Para curar a modéstia do jovem modesto, Simão Bacamarte cobriu-o de elogios, deu-lhe vestimentas luxuosas e colocou-o num lugar de destaque nas cerimónias públicas. Pouco a pouco, o jovem começou a gostar da adulação e a julgar-se superior aos outros.</p>
+                    <p>— Curado! — disse o médico. — A vaidade reentrou na sua alma. Pode sair.</p>
+                    <p>Com o padre Lopes, o tratamento consistiu em introduzir-lhe na mente pequenas dúvidas teológicas e um certo gosto pelo conforto material. Quando o vigário aceitou uma prenda valiosa de um paroquiano e manifestou o desejo de ter uma mesa mais farta, Simão Bacamarte declarou-o são e deu-lhe a liberdade.</p>
+                    <p>Um a um, todos os dezoito internados foram submetidos a tratamentos semelhantes. A todos foram inoculados os vícios ou defeitos necessários para restaurar o imperfeito equilíbrio da natureza humana.</p>
+                    <p>Ao fim de alguns meses, o último dos dezoito perfeitos estava curado e regressava ao convívio da sociedade, devidamente munido das suas humanas imperfeições.</p>
+                </section>
+
+                <section id="capitulo12">
+                    <h2>Capítulo XII</h2>
+                    <p class="epigrafe">O Fim do Pesadelo</p>
+                    <p>A Casa Verde estava de novo completamente vazia. Não havia nela nem um único doente.</p>
+                    <p>Simão Bacamarte passeava pelos corredores desertos do vasto edifício, em silêncio, de mãos atrás das costas. A sua mente, habituada ao estudo e à reflexão rigorosa, não podia deixar de examinar o resultado de todo o seu trabalho.</p>
+                    <p>Reuniu os seus apontamentos, os seus registos clínicos, as suas teorias e os seus relatórios. Analisou tudo com a frieza de um observador imparcial.</p>
+                    <p>E eis o raciocínio a que o alienista chegou:</p>
+                    <p>Primeiro, supusera que a loucura era a exceção e a razão a regra. Verificara que essa hipótese era falsa, pois quatro quintos da vila tinham demonstrado ter comportamentos irracionais.</p>
+                    <p>Segundo, supusera que a loucura era a regra e a razão (ou perfeição) a exceção. Recolhera os dezoito homens perfeitos da vila e conseguira curá-los a todos, provando que a perfeição moral não era um estado incurável, mas sim uma anomalia temporária que podia ser corrigida.</p>
+                    <p>Logo — concluiu Simão Bacamarte —, se a imperfeição é o estado geral de todos os homens, e se a perfeição pode ser reduzida à imperfeição, onde está a verdadeira e incurável loucura?</p>
+                    <p>A resposta surgiu-lhe com a clareza de um raio:</p>
+                    <p>A verdadeira loucura não estava nos que tinham defeitos, nem nos que podiam ser corrigidos. A verdadeira loucura, a loucura perfeita, inabalável, absoluta e inacessível a qualquer cura, estava naquele que passara anos a estudar a mente dos outros sem jamais duvidar da sua própria capacidade, da sua própria razão e do seu próprio método.</p>
+                    <p>A verdadeira loucura estava nele mesmo.</p>
+                </section>
+
+                <section id="capitulo13">
+                    <h2>Capítulo XIII (Fim)</h2>
+                    <p class="epigrafe">O Alienista</p>
+                    <p>Simão Bacamarte tomou a sua decisão com a mesma serenidade científica com que tomara todas as outras na sua vida.</p>
+                    <p>Chamou a mulher, D. Edivirges, e os seus amigos mais próximos.</p>
+                    <p>— Meus amigos — disse ele —, a minha obra científica está concluída. Descobri finalmente o único e verdadeiro louco de Itaguaí, o único homem cujo delírio de razão é absoluto e incurável.</p>
+                    <p>— Quem é ele, doutor? — perguntou o boticário Crispim Soares.</p>
+                    <p>— Sou eu — respondeu Simão Bacamarte.</p>
+                    <p>A esposa chorou; os amigos tentaram demovê-lo, argumentando que ele era o homem mais sábio do país, o benfeitor da vila, o maior cérebro de Portugal e do Brasil.</p>
+                    <p>— A vossa opinião — respondeu o alienista — é apenas mais uma prova do vosso saudável desequilíbrio humano. Só um louco autêntico pode julgar-se o único sábio do mundo e tentar enquadrar toda a humanidade nos seus esquemas mentais. A ciência exige este último ato de justiça.</p>
+                    <p>Simão Bacamarte despediu-se de todos, entrou na Casa Verde, mandou trancar a porta principal por fora e entregou a chave aos vereadores.</p>
+                    <p>Recolheu-se a um dos aposentos da instituição e ali viveu inteiramente sós, entregue às suas reflexões e aos seus estudos, sem receber visitas e sem falar com ninguém.</p>
+                    <p>Dizem as crônicas de Itaguaí que o alienista sobreviveu por algum tempo a esse autoenclausuramento. E quando finalmente faleceu, foi sepultado com grandes homenagens pela vila, que nunca soube ao certo se ele fora o maior de todos os sábios ou o maior de todos os loucos.</p>
+                </section>
+            </main>
+
+            <footer>
+                <a href="livros.html">← Voltar para a página de livros</a> | 
+                <a href="index.html">🏠 Voltar para o Início</a>
+            </footer>
+
+        </div>
+    </div>
+
+</body>
+</html>

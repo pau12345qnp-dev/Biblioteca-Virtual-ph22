@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pai Contra Mãe - Machado de Assis | Leitura</title>
+    
+    <!-- CSS Interno para o Formato de Livro Virtual (E-reader) -->
+    <style>
+        :root {
+            --bg-cor: #f7f3ec;
+            --papel-cor: #ffffff;
+            --texto-principal: #2c2c2c;
+            --texto-secundario: #555555;
+            --cor-primaria: #1e3a8a;
+            --cor-hover: #2563eb;
+            --borda-cor: #e2d9cd;
+            --sombra: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-attachment: scroll;
+            margin: 0;
+            min-height: 100vh;
+            background-image:
+        linear-gradient(rgba(10, 35, 55, 0.45), rgba(10, 35, 55, 0.45)),
+        url("https://images.unsplash.com/photo-1507842217343-583bb7270b66");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-color: var(--bg-cor);
+            color: var(--texto-principal);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Barra de Navegação Lateral (Sumário Fixo) */
+        aside.sumario-lateral {
+            width: 300px;
+            background-color: var(--papel-cor);
+            border-right: 1px solid var(--borda-cor);
+            padding: 30px 20px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            box-shadow: var(--sombra);
+        }
+
+        aside.sumario-lateral h3 {
+            font-size: 1.2rem;
+            color: var(--cor-primaria);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--cor-primaria);
+            padding-bottom: 8px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        aside.sumario-lateral ul {
+            list-style: none;
+        }
+
+        aside.sumario-lateral li {
+            margin-bottom: 10px;
+        }
+
+        aside.sumario-lateral a {
+            text-decoration: none;
+            color: var(--texto-secundario);
+            font-size: 0.9rem;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            transition: color 0.2s, padding-left 0.2s;
+            display: block;
+        }
+
+        aside.sumario-lateral a:hover {
+            color: var(--cor-hover);
+            padding-left: 5px;
+        }
+
+        /* Container Principal da Página de Leitura */
+        .livro-container {
+            margin-left: 300px;
+            flex: 1;
+            padding: 50px 80px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pagina-livro {
+            background-color: var(--papel-cor);
+            width: 100%;
+            max-width: 850px;
+            padding: 60px 80px;
+            box-shadow: var(--sombra);
+            border-radius: 4px;
+            border: 1px solid var(--borda-cor);
+        }
+
+        /* Cabeçalho do Livro */
+        .cabecalho-livro {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 2px solid var(--borda-cor);
+            padding-bottom: 25px;
+        }
+
+        .cabecalho-livro h1 {
+            font-size: 2.5rem;
+            color: var(--cor-primaria);
+            margin-bottom: 5px;
+            font-family: 'Georgia', serif;
+        }
+
+        .cabecalho-livro h2 {
+            font-size: 1.2rem;
+            color: var(--texto-secundario);
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        .botoes-topo {
+            margin-bottom: 30px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .botoes-topo a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+            margin-right: 15px;
+        }
+
+        .botoes-topo a:hover {
+            text-decoration: underline;
+        }
+
+        /* Capítulos e Seções */
+        main section {
+            margin-bottom: 60px;
+            padding-top: 20px;
+        }
+
+        main section h2 {
+            font-size: 1.5rem;
+            color: var(--cor-primaria);
+            text-align: center;
+            margin-bottom: 5px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        .epigrafe {
+            text-align: center;
+            font-style: italic;
+            color: var(--texto-secundario);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+            text-indent: 1.5em; /* Recuo clássico de parágrafo literário */
+        }
+
+        /* Rodapé */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--borda-cor);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        footer a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsividade para Dispositivos Móveis */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            aside.sumario-lateral {
+                position: relative;
+                width: 100%;
+                height: auto;
+                box-shadow: none;
+            }
+            .livro-container {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .pagina-livro {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sumário Fixo Estilo E-Reader na Lateral -->
+    <aside class="sumario-lateral">
+        <h3>Sumário</h3>
+        <ul>
+            <li><a href="#parte1">I - O Contexto e a Escravidão</a></li>
+            <li><a href="#parte2">II - Cândido Neves e os Ofícios</a></li>
+            <li><a href="#parte3">III - A Prática de Soltar Escravos</a></li>
+            <li><a href="#parte4">IV - Armênia e a Gravidez</a></li>
+            <li><a href="#parte5">V - O Desespero e a Caçada</a></li>
+            <li><a href="#parte6">VI - O Desenlace Fatal</a></li>
+        </ul>
+    </aside>
+
+    <!-- Miolo do Livro -->
+    <div class="livro-container">
+        <div class="pagina-livro">
+            
+            <div class="botoes-topo">
+                <a href="livros.html">← Voltar para a página de livros</a>
+                <a href="index.html">🏠 Voltar para o Início</a>
+            </div>
+
+            <header class="cabecalho-livro">
+                <h1>Pai Contra Mãe</h1>
+                <h2>Machado de Assis</h2>
+            </header>
+
+            <main>
+                <section id="parte1">
+                    <h2>I</h2>
+                    <p class="epigrafe">"A Lei e o Costume"</p>
+                    <p>A escravidão teve tantas formas e feições que é difícil resumí-la numa só fórmula. Uma das instituições auxiliares da escravidão, no tempo em que ela vigorava no Brasil, era a de apanhar escravos fugidos. Havia anúncios nos jornais, com retrato do fugitivo, e promessas de gratificação a quem o levasse ao seu dono ou à cadeia.</p>
+                    <p>Cândido Neves, o protagonista desta história, era um homem pacífico, de parcos recursos, que exercia o ofício de abridor de bocas de fogo ou qualquer outra ocupação modesta para garantir o sustento da família. Não era cruel por natureza, mas a miséria e as circunstâncias da vida empurravam-no para as duras realidades daquela sociedade.</p>
+                </section>
+
+                <section id="parte2">
+                    <h2>II</h2>
+                    <p class="epigrafe">"As Dificuldades Domésticas"</p>
+                    <p>Cândido era casado com Clara, mulher dócil e dedicada, e com eles morava a tia Mônica, tia idosa que ajudava nas lidas da casa. Quando Clara ficou grávida, a preocupação financeira aumentou consideravelmente. As despesas iam crescer, e o dinheiro minguava.</p>
+                    <p>A tia Mônica, com a sua experiência de vida, sugeriu que, para criar a criança que ia nascer, talvez fosse melhor entregar a criatura a uma roda dos expostos ou procurar algum meio drástico, pois a fome batia à porta. Cândido revoltou-se com a ideia de abandonar o filho, mas a aflição económica apertava-lhe o coração de tal maneira que ele já não sabia a que santo apelar.</p>
+                </section>
+
+                <section id="parte3">
+                    <h2>III</h2>
+                    <p class="epigrafe">"O Ofício de Caçador"</p>
+                    <p>Foi então que Cândido Neves se lembrou de uma profissão secundária, mas altamente lucrativa em épocas de crise: a de caçador de escravos fugidos. Conhecia bem os esconderijos da cidade, os becos e os matagais onde os negros fugidos costumavam procurar refúgio.</p>
+                    <p>Comprou ou alugou os instrumentos necessários — um ferro de marca, cordas e uma palmatória — e lançou-se à cata. A princípio sentia certa repugnância, mas a necessidade de sustentar a mulher e o filho recém-nascido falou mais alto. A lei protegia o proprietário, e a sociedade encarava o ofício com naturalidade.</p>
+                </section>
+
+                <section id="parte4">
+                    <h2>IV</h2>
+                    <p class="epigrafe">"A Fuga de Armênia"</p>
+                    <p>Entre as várias presas que tentavam a sorte nas ruas do Rio de Janeiro estava Armênia, uma escrava grávida que pertencia a um senhor severo e que havia fugido para escapar aos castigos corporais e à opressão do cativeiro.</p>
+                    <p>Armênia escondia-se com uma coragem desmedida, tentando proteger não apenas a sua própria vida, mas principalmente a criatura que levava no ventre. Ela sabia que, se fosse recapturada, o seu destino seria implacável e o filho nasceria já sob o julgo da escravidão.</p>
+                </section>
+
+                <section id="parte5">
+                    <h2>V</h2>
+                    <p class="epigrafe">"O Encontro na Ladeira"</p>
+                    <p>Cândido Neves, rondando uma ladeira ermas da cidade, acabou por deparar com Armênia. Reconheceu-a imediatamente pelos traços descritos no cartaz de recompensa afixado na praça pública. Era a oportunidade que tanto esperava para amealhar a quantia necessária para salvar a sua própria família da penúria.</p>
+                    <p>Lançou-se no encalço da infeliz. Armênia, vendo-se perdida, implorou com lágrimas nos olhos que a deixasse partir, contando-lhe a sua condição de grávida e o desespero de ver o filho nascer escravo.</p>
+                </section>
+
+                <section id="parte6">
+                    <h2>VI</h2>
+                    <p class="epigrafe">"O Desenlace Fatal"</p>
+                    <p>Por um instante, o coração de Cândido vacilou. Ele também era pai, conhecia a dor de zelar por um filho e a ânsia de o proteger. Contudo, a imagem da sua própria mulher e do seu filho em casa, famintos e sem teto, pesou de forma implacável na balança.</p>
+                    <p>A necessidade de sobrevivência e o instinto paterno cego falaram mais alto. Cândido agarrou-a com força, subjugando-a sem piedade. Na ânsia de segurar a presa, deu-se o desastre: a luta violenta e o choque brusco causaram um aborto trágico em Armênia, pondo fim à vida da criança que ela trazia no ventre.</p>
+                    <p>O prêmio foi recebido dias depois, permitindo a Cândido salvar o seu próprio filho. E assim, com ironia trágica, a miséria humana fechava o seu ciclo: para que um pai pudesse sustentar o seu filho, foi preciso destruir a mãe e a criança do outro.</p>
+                </section>
+            </main>
+
+            <footer>
+                <a href="livros.html">← Voltar para a página de livros</a> | 
+                <a href="index.html">🏠 Voltar para o Início</a>
+            </footer>
+
+        </div>
+    </div>
+
+</body>
+</html>
