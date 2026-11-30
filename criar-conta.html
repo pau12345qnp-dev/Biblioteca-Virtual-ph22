@@ -1,16 +1,13 @@
-
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Biblioteca Virtual - Criar Conta</title>
-    <!-- Link para a folha de estilo externa -->
-    <link rel="stylesheet" href="estilo.css">
-    <style>
 
-        /* CONFIGURAÇÃO GERAL */
+    <link rel="stylesheet" href="estilo.css">
+
+    <style>
         * {
             margin: 0;
             padding: 0;
@@ -26,7 +23,6 @@
             flex-direction: column;
         }
 
-        /* CABEÇALHO */
         header {
             background-color: #263c50;
             color: white;
@@ -39,7 +35,6 @@
             margin-bottom: 20px;
         }
 
-        /* MENU */
         nav ul {
             list-style: none;
             display: flex;
@@ -66,7 +61,6 @@
             color: #263c50;
         }
 
-        /* ÁREA PRINCIPAL */
         main {
             flex: 1;
             display: flex;
@@ -75,7 +69,6 @@
             padding: 50px 20px;
         }
 
-        /* CARTÃO DE CADASTRO */
         .cadastro-container {
             background-color: white;
             width: 100%;
@@ -85,7 +78,6 @@
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
         }
 
-        /* TÍTULO */
         .cadastro-titulo {
             text-align: center;
             margin-bottom: 30px;
@@ -103,7 +95,6 @@
             font-size: 15px;
         }
 
-        /* CAMPOS DO FORMULÁRIO */
         .form-grupo {
             margin-bottom: 22px;
         }
@@ -130,7 +121,6 @@
             box-shadow: 0 0 5px rgba(212, 163, 115, 0.5);
         }
 
-        /* BOTÃO CADASTRAR */
         .btn-enviar {
             width: 100%;
             padding: 14px;
@@ -149,7 +139,6 @@
             color: #263c50;
         }
 
-        /* LINK DE VOLTAR */
         .voltar {
             text-align: center;
             margin-top: 25px;
@@ -167,18 +156,7 @@
             text-decoration: underline;
         }
 
-        /* RODAPÉ */
-        footer {
-            background-color: #263c50;
-            color: white;
-            text-align: center;
-            padding: 18px;
-            font-size: 14px;
-        }
-
-        /* RESPONSIVIDADE */
         @media (max-width: 600px) {
-
             header {
                 padding: 20px 10px;
             }
@@ -204,7 +182,6 @@
                 padding: 30px 15px;
             }
         }
-
     </style>
 </head>
 
@@ -216,7 +193,7 @@
         <nav>
             <ul>
                 <li><a href="index.html">Início</a></li>
-                <li><a href="livros.html">Livros</a></li>
+                <li><a href="livros.php">Livros</a></li>
                 <li><a href="contato.html">Contato</a></li>
                 <li><a href="criar-conta.html" class="ativo">Criar Conta</a></li>
             </ul>
@@ -236,33 +213,37 @@
                 </p>
             </div>
 
-            <form action="#" method="POST">
+            <form action="cadastrar.php" method="POST">
 
                 <div class="form-grupo">
                     <label for="nome">Nome Completo:</label>
-                    <input type="text"
-                           id="nome"
-                           name="nome"
-                           placeholder="Digite seu nome completo"
-                           required>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Digite seu nome completo"
+                        required>
                 </div>
 
                 <div class="form-grupo">
                     <label for="email">E-mail:</label>
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           placeholder="seu-email@exemplo.com"
-                           required>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="seu-email@exemplo.com"
+                        required>
                 </div>
 
                 <div class="form-grupo">
                     <label for="senha">Senha:</label>
-                    <input type="password"
-                           id="senha"
-                           name="senha"
-                           placeholder="Crie uma senha forte"
-                           required>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        placeholder="Crie uma senha forte"
+                        minlength="8"
+                        required>
                 </div>
 
                 <button type="submit" class="btn-enviar">
@@ -279,8 +260,6 @@
         </section>
 
     </main>
-
-    
 
 </body>
 </html>

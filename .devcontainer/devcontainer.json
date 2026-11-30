@@ -1,9 +1,13 @@
  
+
+
 {
   "name": "Biblioteca Virtual PHP",
-  "dockerComposeFile": "docker-compose.yml",
+  "dockerComposeFile": "../docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "forwardPorts": [8000, 3306],
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y php8.2-mysql default-mysql-client"
+  "postCreateCommand": "php -v"
 }
+
+
