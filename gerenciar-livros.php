@@ -5,7 +5,15 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+$isAjax = strtolower($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") === "xmlhttprequest";
+
 if (!isset($_SESSION["usuario_id"]) || strtolower(trim($_SESSION["usuario_email"] ?? "")) !== "teste@siteblib.com") {
+    if ($isAjax) {
+        header("Content-Type: application/json; charset=UTF-8");
+        http_response_code(403);
+        echo json_encode(["sucesso" => false, "mensagem" => "Acesso negado."]);
+        exit;
+    }
     header("Location: livros.php");
     exit;
 }
@@ -15,6 +23,55 @@ require_once "conexao.php";
 $mensagem = "";
 $tipoMensagem = "";
 $livroEdicao = null;
+
+// Função auxiliar para retornar a lista atualizada de livros
+function buscarLivros(PDO $pdo, string $busca = ""): array {
+    if ($busca !== "") {
+        $stmt = $pdo->prepare(
+            "SELECT id, titulo, autor, genero, descricao, preco, imagem, arquivo
+             FROM livros
+             WHERE titulo LIKE :busca OR autor LIKE :busca OR genero LIKE :busca
+             ORDER BY id DESC"
+        );
+        $stmt->execute(["busca" => "%" . $busca . "%"]);
+    } else {
+        $stmt = $pdo->query(
+            "SELECT id, titulo, autor, genero, descricao, preco, imagem, arquivo
+             FROM livros
+             ORDER BY id DESC"
+        );
+    }
+    return $stmt->fetchAll();
+}
+
+// Endpoint AJAX para consulta em tempo real (GET ?ajax_busca=...)
+if ($isAjax && $_SERVER["REQUEST_METHOD"] === "GET") {
+    header("Content-Type: application/json; charset=UTF-8");
+
+    if (isset($_GET["ajax_editar"])) {
+        $idEditar = (int)$_GET["ajax_editar"];
+        $stmt = $pdo->prepare("SELECT id, titulo, autor, genero, descricao, preco, imagem, arquivo FROM livros WHERE id = :id");
+        $stmt->execute(["id" => $idEditar]);
+        $livro = $stmt->fetch();
+
+        echo json_encode([
+            "sucesso" => (bool)$livro,
+            "livro" => $livro ?: null,
+            "mensagem" => $livro ? "" : "Livro não encontrado."
+        ]);
+        exit;
+    }
+
+    $termo = trim($_GET["busca"] ?? "");
+    try {
+        $lista = buscarLivros($pdo, $termo);
+        echo json_encode(["sucesso" => true, "livros" => $lista]);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        echo json_encode(["sucesso" => false, "mensagem" => "Erro ao consultar livros."]);
+    }
+    exit;
+}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $acao = $_POST["acao"] ?? "";
@@ -67,6 +124,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $tipoMensagem = "erro";
             }
         }
+
+        if ($isAjax) {
+            header("Content-Type: application/json; charset=UTF-8");
+            $buscaAtual = trim($_POST["busca_atual"] ?? "");
+            echo json_encode([
+                "sucesso" => $tipoMensagem === "sucesso",
+                "mensagem" => $mensagem,
+                "livros" => $tipoMensagem === "sucesso" ? buscarLivros($pdo, $buscaAtual) : null
+            ]);
+            exit;
+        }
     } elseif ($acao === "excluir") {
         $id = (int)($_POST["id"] ?? 0);
 
@@ -82,6 +150,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $mensagem = "Erro ao excluir o livro.";
                 $tipoMensagem = "erro";
             }
+        } else {
+            $mensagem = "ID inválido para exclusão.";
+            $tipoMensagem = "erro";
+        }
+
+        if ($isAjax) {
+            header("Content-Type: application/json; charset=UTF-8");
+            echo json_encode([
+                "sucesso" => $tipoMensagem === "sucesso",
+                "mensagem" => $mensagem,
+                "id" => $id
+            ]);
+            exit;
         }
     }
 }
@@ -101,22 +182,7 @@ if (isset($_GET["editar"])) {
 
 $busca = trim($_GET["busca"] ?? "");
 try {
-    if ($busca !== "") {
-        $stmt = $pdo->prepare(
-            "SELECT id, titulo, autor, genero, descricao, preco, imagem, arquivo
-             FROM livros
-             WHERE titulo LIKE :busca OR autor LIKE :busca OR genero LIKE :busca
-             ORDER BY id DESC"
-        );
-        $stmt->execute(["busca" => "%" . $busca . "%"]);
-    } else {
-        $stmt = $pdo->query(
-            "SELECT id, titulo, autor, genero, descricao, preco, imagem, arquivo
-             FROM livros
-             ORDER BY id DESC"
-        );
-    }
-    $livros = $stmt->fetchAll();
+    $livros = buscarLivros($pdo, $busca);
 } catch (PDOException $e) {
     error_log($e->getMessage());
     $livros = [];
@@ -342,77 +408,76 @@ try {
             </div>
         </div>
 
-        <?php if ($mensagem !== ""): ?>
-            <div class="alerta <?= $tipoMensagem === "sucesso" ? "alerta-sucesso" : "alerta-erro" ?>">
-                <?= htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8") ?>
-            </div>
-        <?php endif; ?>
+        <div id="alerta-ajax"
+             class="alerta <?= $tipoMensagem === "sucesso" ? "alerta-sucesso" : ($tipoMensagem === "erro" ? "alerta-erro" : "") ?>"
+             style="<?= $mensagem === "" ? "display: none;" : "" ?>">
+            <?= htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8") ?>
+        </div>
 
-        <?php if ($livroEdicao): ?>
-            <div class="caixa-edicao">
-                <h2>✏️ Editando: <?= htmlspecialchars($livroEdicao["titulo"], ENT_QUOTES, "UTF-8") ?></h2>
-                <form action="gerenciar-livros.php" method="POST" autocomplete="off">
-                    <input type="hidden" name="acao" value="editar">
-                    <input type="hidden" name="id" value="<?= (int)$livroEdicao["id"] ?>">
+        <div id="caixa-edicao" class="caixa-edicao" style="<?= $livroEdicao ? "" : "display: none;" ?>">
+            <h2 id="titulo-caixa-edicao">
+                ✏️ Editando: <?= $livroEdicao ? htmlspecialchars($livroEdicao["titulo"], ENT_QUOTES, "UTF-8") : "" ?>
+            </h2>
+            <form id="form-editar-livro" action="gerenciar-livros.php" method="POST" autocomplete="off">
+                <input type="hidden" name="acao" value="editar">
+                <input type="hidden" id="edit-id" name="id" value="<?= $livroEdicao ? (int)$livroEdicao["id"] : "" ?>">
 
-                    <div class="grid-form">
-                        <div>
-                            <label for="titulo">Título:</label>
-                            <input type="text" id="titulo" name="titulo" required
-                                   value="<?= htmlspecialchars($livroEdicao["titulo"], ENT_QUOTES, "UTF-8") ?>">
-                        </div>
-
-                        <div>
-                            <label for="autor">Autor:</label>
-                            <input type="text" id="autor" name="autor" required
-                                   value="<?= htmlspecialchars($livroEdicao["autor"], ENT_QUOTES, "UTF-8") ?>">
-                        </div>
-
-                        <div>
-                            <label for="genero">Gênero:</label>
-                            <input type="text" id="genero" name="genero" required
-                                   value="<?= htmlspecialchars($livroEdicao["genero"], ENT_QUOTES, "UTF-8") ?>">
-                        </div>
-
-                        <div>
-                            <label for="preco">Preço (ex.: 50.00):</label>
-                            <input type="number" id="preco" name="preco" min="0" step="0.01" required
-                                   value="<?= htmlspecialchars(number_format((float)$livroEdicao["preco"], 2, ".", ""), ENT_QUOTES, "UTF-8") ?>">
-                        </div>
-
-                        <div>
-                            <label for="imagem">Caminho da imagem:</label>
-                            <input type="text" id="imagem" name="imagem"
-                                   value="<?= htmlspecialchars($livroEdicao["imagem"] ?? "", ENT_QUOTES, "UTF-8") ?>">
-                        </div>
-
-                        <div>
-                            <label for="arquivo">Arquivo HTML do livro:</label>
-                            <input type="text" id="arquivo" name="arquivo"
-                                   value="<?= htmlspecialchars($livroEdicao["arquivo"] ?? "", ENT_QUOTES, "UTF-8") ?>">
-                        </div>
-
-                        <div class="campo-full">
-                            <label for="descricao">Descrição:</label>
-                            <textarea id="descricao" name="descricao"><?= htmlspecialchars($livroEdicao["descricao"] ?? "", ENT_QUOTES, "UTF-8") ?></textarea>
-                        </div>
+                <div class="grid-form">
+                    <div>
+                        <label for="titulo">Título:</label>
+                        <input type="text" id="titulo" name="titulo" required
+                               value="<?= $livroEdicao ? htmlspecialchars($livroEdicao["titulo"], ENT_QUOTES, "UTF-8") : "" ?>">
                     </div>
 
-                    <div class="acoes-form">
-                        <button type="submit" class="btn btn-verde">💾 Salvar Alterações</button>
-                        <a href="gerenciar-livros.php" class="btn btn-cinza">Cancelar</a>
+                    <div>
+                        <label for="autor">Autor:</label>
+                        <input type="text" id="autor" name="autor" required
+                               value="<?= $livroEdicao ? htmlspecialchars($livroEdicao["autor"], ENT_QUOTES, "UTF-8") : "" ?>">
                     </div>
-                </form>
-            </div>
-        <?php endif; ?>
 
-        <form action="gerenciar-livros.php" method="GET" class="barra-consulta">
-            <input type="search" name="busca" placeholder="🔎 Consultar por título, autor ou gênero..."
+                    <div>
+                        <label for="genero">Gênero:</label>
+                        <input type="text" id="genero" name="genero" required
+                               value="<?= $livroEdicao ? htmlspecialchars($livroEdicao["genero"], ENT_QUOTES, "UTF-8") : "" ?>">
+                    </div>
+
+                    <div>
+                        <label for="preco">Preço (ex.: 50.00):</label>
+                        <input type="number" id="preco" name="preco" min="0" step="0.01" required
+                               value="<?= $livroEdicao ? htmlspecialchars(number_format((float)$livroEdicao["preco"], 2, ".", ""), ENT_QUOTES, "UTF-8") : "" ?>">
+                    </div>
+
+                    <div>
+                        <label for="imagem">Caminho da imagem:</label>
+                        <input type="text" id="imagem" name="imagem"
+                               value="<?= $livroEdicao ? htmlspecialchars($livroEdicao["imagem"] ?? "", ENT_QUOTES, "UTF-8") : "" ?>">
+                    </div>
+
+                    <div>
+                        <label for="arquivo">Arquivo HTML do livro:</label>
+                        <input type="text" id="arquivo" name="arquivo"
+                               value="<?= $livroEdicao ? htmlspecialchars($livroEdicao["arquivo"] ?? "", ENT_QUOTES, "UTF-8") : "" ?>">
+                    </div>
+
+                    <div class="campo-full">
+                        <label for="descricao">Descrição:</label>
+                        <textarea id="descricao" name="descricao"><?= $livroEdicao ? htmlspecialchars($livroEdicao["descricao"] ?? "", ENT_QUOTES, "UTF-8") : "" ?></textarea>
+                    </div>
+                </div>
+
+                <div class="acoes-form">
+                    <button type="submit" id="btn-salvar-edicao" class="btn btn-verde">💾 Salvar Alterações</button>
+                    <button type="button" id="btn-cancelar-edicao" class="btn btn-cinza">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <form id="form-consulta" action="gerenciar-livros.php" method="GET" class="barra-consulta">
+            <input type="search" id="campo-busca" name="busca" placeholder="🔎 Consultar por título, autor ou gênero..."
                    value="<?= htmlspecialchars($busca, ENT_QUOTES, "UTF-8") ?>">
             <button type="submit" class="btn btn-azul">Pesquisar</button>
-            <?php if ($busca !== ""): ?>
-                <a href="gerenciar-livros.php" class="btn btn-cinza">Limpar filtro</a>
-            <?php endif; ?>
+            <button type="button" id="btn-limpar-busca" class="btn btn-cinza"
+                    style="<?= $busca === "" ? "display: none;" : "" ?>">Limpar filtro</button>
         </form>
 
         <div class="tabela-container">
@@ -429,7 +494,7 @@ try {
                         <th>Ações</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="tabela-livros-body">
                     <?php if (empty($livros)): ?>
                         <tr>
                             <td colspan="8" style="text-align: center; padding: 20px;">
@@ -438,7 +503,7 @@ try {
                         </tr>
                     <?php else: ?>
                         <?php foreach ($livros as $livro): ?>
-                            <tr>
+                            <tr id="linha-livro-<?= (int)$livro["id"] ?>">
                                 <td><?= (int)$livro["id"] ?></td>
                                 <td>
                                     <?php if (!empty(trim($livro["imagem"] ?? ""))): ?>
@@ -455,11 +520,13 @@ try {
                                 <td><?= htmlspecialchars($livro["arquivo"] ?: "—", ENT_QUOTES, "UTF-8") ?></td>
                                 <td>
                                     <div class="acoes-tabela">
-                                        <a href="gerenciar-livros.php?editar=<?= (int)$livro["id"] ?>" class="btn btn-amarelo">
+                                        <a href="gerenciar-livros.php?editar=<?= (int)$livro["id"] ?>"
+                                           class="btn btn-amarelo btn-editar-ajax"
+                                           data-id="<?= (int)$livro["id"] ?>">
                                             ✏️ Editar
                                         </a>
                                         <form action="gerenciar-livros.php" method="POST" style="display:inline;"
-                                              onsubmit="return confirm('Tem certeza que deseja excluir este livro?');">
+                                              class="form-excluir-ajax" data-id="<?= (int)$livro["id"] ?>">
                                             <input type="hidden" name="acao" value="excluir">
                                             <input type="hidden" name="id" value="<?= (int)$livro["id"] ?>">
                                             <button type="submit" class="btn btn-vermelho">🗑️ Excluir</button>
@@ -474,6 +541,226 @@ try {
         </div>
     </section>
 </main>
+
+<script>
+const alertaEl = document.getElementById("alerta-ajax");
+const caixaEdicao = document.getElementById("caixa-edicao");
+const formEditar = document.getElementById("form-editar-livro");
+const campoBusca = document.getElementById("campo-busca");
+const btnLimparBusca = document.getElementById("btn-limpar-busca");
+const tbody = document.getElementById("tabela-livros-body");
+
+function mostrarAlerta(mensagem, tipo = "sucesso") {
+    alertaEl.textContent = mensagem;
+    alertaEl.className = "alerta " + (tipo === "sucesso" ? "alerta-sucesso" : "alerta-erro");
+    alertaEl.style.display = "block";
+}
+
+function escaparHtml(texto) {
+    const div = document.createElement("div");
+    div.textContent = texto ?? "";
+    return div.innerHTML;
+}
+
+function formatarPreco(valor) {
+    return "R$ " + Number(valor || 0).toFixed(2).replace(".", ",");
+}
+
+function renderizarTabela(livros) {
+    if (!livros || livros.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 20px;">
+                    Nenhum livro encontrado.
+                </td>
+            </tr>`;
+        return;
+    }
+
+    tbody.innerHTML = livros.map(livro => {
+        const capaHtml = (livro.imagem && livro.imagem.trim() !== "")
+            ? `<img src="${escaparHtml(livro.imagem)}" alt="Capa" class="thumb-capa">`
+            : `<span>Sem capa</span>`;
+        const arquivoHtml = (livro.arquivo && livro.arquivo.trim() !== "")
+            ? escaparHtml(livro.arquivo)
+            : "—";
+
+        return `
+            <tr id="linha-livro-${Number(livro.id)}">
+                <td>${Number(livro.id)}</td>
+                <td>${capaHtml}</td>
+                <td><strong>${escaparHtml(livro.titulo)}</strong></td>
+                <td>${escaparHtml(livro.autor)}</td>
+                <td>${escaparHtml(livro.genero)}</td>
+                <td>${formatarPreco(livro.preco)}</td>
+                <td>${arquivoHtml}</td>
+                <td>
+                    <div class="acoes-tabela">
+                        <a href="gerenciar-livros.php?editar=${Number(livro.id)}"
+                           class="btn btn-amarelo btn-editar-ajax"
+                           data-id="${Number(livro.id)}">
+                            ✏️ Editar
+                        </a>
+                        <form action="gerenciar-livros.php" method="POST" style="display:inline;"
+                              class="form-excluir-ajax" data-id="${Number(livro.id)}">
+                            <input type="hidden" name="acao" value="excluir">
+                            <input type="hidden" name="id" value="${Number(livro.id)}">
+                            <button type="submit" class="btn btn-vermelho">🗑️ Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>`;
+    }).join("");
+}
+
+// 1. CONSULTAR LIVROS EM TEMPO REAL (AJAX GET)
+let timerBusca = null;
+async function consultarLivrosAjax(termo) {
+    btnLimparBusca.style.display = termo.trim() !== "" ? "inline-block" : "none";
+
+    try {
+        const resposta = await fetch(`gerenciar-livros.php?busca=${encodeURIComponent(termo)}`, {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const dados = await resposta.json();
+        if (dados.sucesso) {
+            renderizarTabela(dados.livros);
+        }
+    } catch (erro) {
+        mostrarAlerta("Erro ao consultar livros.", "erro");
+    }
+}
+
+campoBusca.addEventListener("input", () => {
+    clearTimeout(timerBusca);
+    timerBusca = setTimeout(() => {
+        consultarLivrosAjax(campoBusca.value);
+    }, 250);
+});
+
+document.getElementById("form-consulta").addEventListener("submit", (e) => {
+    e.preventDefault();
+    consultarLivrosAjax(campoBusca.value);
+});
+
+btnLimparBusca.addEventListener("click", () => {
+    campoBusca.value = "";
+    consultarLivrosAjax("");
+});
+
+// 2. ABRIR FORMULÁRIO DE EDIÇÃO VIA AJAX (GET)
+tbody.addEventListener("click", async (e) => {
+    const btnEditar = e.target.closest(".btn-editar-ajax");
+    if (!btnEditar) return;
+
+    e.preventDefault();
+    const id = btnEditar.dataset.id;
+
+    try {
+        const resposta = await fetch(`gerenciar-livros.php?ajax_editar=${encodeURIComponent(id)}`, {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const dados = await resposta.json();
+
+        if (dados.sucesso && dados.livro) {
+            const l = dados.livro;
+            document.getElementById("titulo-caixa-edicao").textContent = "✏️ Editando: " + l.titulo;
+            document.getElementById("edit-id").value = l.id;
+            document.getElementById("titulo").value = l.titulo;
+            document.getElementById("autor").value = l.autor;
+            document.getElementById("genero").value = l.genero;
+            document.getElementById("preco").value = Number(l.preco).toFixed(2);
+            document.getElementById("imagem").value = l.imagem || "";
+            document.getElementById("arquivo").value = l.arquivo || "";
+            document.getElementById("descricao").value = l.descricao || "";
+
+            caixaEdicao.style.display = "block";
+            caixaEdicao.scrollIntoView({ behavior: "smooth" });
+        } else {
+            mostrarAlerta(dados.mensagem || "Não foi possível carregar o livro.", "erro");
+        }
+    } catch (erro) {
+        mostrarAlerta("Erro ao carregar dados para edição.", "erro");
+    }
+});
+
+document.getElementById("btn-cancelar-edicao").addEventListener("click", () => {
+    caixaEdicao.style.display = "none";
+    formEditar.reset();
+});
+
+// SALVAR EDIÇÃO VIA AJAX (POST)
+formEditar.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btnSalvar = document.getElementById("btn-salvar-edicao");
+    const formData = new FormData(formEditar);
+    formData.append("busca_atual", campoBusca.value);
+
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = "Salvando...";
+
+    try {
+        const resposta = await fetch("gerenciar-livros.php", {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: formData
+        });
+        const dados = await resposta.json();
+
+        mostrarAlerta(dados.mensagem, dados.sucesso ? "sucesso" : "erro");
+
+        if (dados.sucesso) {
+            caixaEdicao.style.display = "none";
+            if (dados.livros) {
+                renderizarTabela(dados.livros);
+            }
+        }
+    } catch (erro) {
+        mostrarAlerta("Erro de comunicação ao salvar alterações.", "erro");
+    } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = "💾 Salvar Alterações";
+    }
+});
+
+// 3. EXCLUIR LIVRO VIA AJAX (POST)
+tbody.addEventListener("submit", async (e) => {
+    const formExcluir = e.target.closest(".form-excluir-ajax");
+    if (!formExcluir) return;
+
+    e.preventDefault();
+    if (!confirm("Tem certeza que deseja excluir este livro?")) return;
+
+    const id = formExcluir.dataset.id;
+    const formData = new FormData(formExcluir);
+
+    try {
+        const resposta = await fetch("gerenciar-livros.php", {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: formData
+        });
+        const dados = await resposta.json();
+
+        mostrarAlerta(dados.mensagem, dados.sucesso ? "sucesso" : "erro");
+
+        if (dados.sucesso) {
+            const linha = document.getElementById("linha-livro-" + id);
+            if (linha) linha.remove();
+
+            if (document.getElementById("edit-id").value === String(id)) {
+                caixaEdicao.style.display = "none";
+            }
+
+            if (tbody.querySelectorAll("tr").length === 0) {
+                renderizarTabela([]);
+            }
+        }
+    } catch (erro) {
+        mostrarAlerta("Erro de comunicação ao excluir o livro.", "erro");
+    }
+});
+</script>
 
 </body>
 </html>

@@ -5,8 +5,16 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+$isAjax = strtolower($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") === "xmlhttprequest";
+
 // Bloqueia quem não estiver logado ou não for o administrador
 if (!isset($_SESSION["usuario_id"]) || strtolower(trim($_SESSION["usuario_email"] ?? "")) !== "teste@siteblib.com") {
+    if ($isAjax) {
+        header("Content-Type: application/json; charset=UTF-8");
+        http_response_code(403);
+        echo json_encode(["sucesso" => false, "mensagem" => "Acesso negado."]);
+        exit;
+    }
     header("Location: livros.php");
     exit;
 }
@@ -26,8 +34,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($titulo === "" || $autor === "" || $genero === "") {
         $mensagem = "Preencha título, autor e gênero.";
+        if ($isAjax) {
+            header("Content-Type: application/json; charset=UTF-8");
+            echo json_encode(["sucesso" => false, "mensagem" => $mensagem]);
+            exit;
+        }
     } elseif (!is_numeric($preco) || (float)$preco < 0) {
         $mensagem = "Digite um preço válido.";
+        if ($isAjax) {
+            header("Content-Type: application/json; charset=UTF-8");
+            echo json_encode(["sucesso" => false, "mensagem" => $mensagem]);
+            exit;
+        }
     } else {
         try {
             $sql = "INSERT INTO livros
@@ -46,12 +64,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "arquivo" => $arquivo
             ]);
 
-            // Volta automaticamente para o catálogo já exibindo o novo livro
+            if ($isAjax) {
+                header("Content-Type: application/json; charset=UTF-8");
+                echo json_encode([
+                    "sucesso" => true,
+                    "mensagem" => "Livro \"" . $titulo . "\" cadastrado com sucesso!"
+                ]);
+                exit;
+            }
+
+            // Fallback sem JS: volta para o catálogo
             header("Location: livros.php");
             exit;
         } catch (PDOException $e) {
             error_log($e->getMessage());
             $mensagem = "Erro ao cadastrar o livro.";
+            if ($isAjax) {
+                header("Content-Type: application/json; charset=UTF-8");
+                echo json_encode(["sucesso" => false, "mensagem" => $mensagem]);
+                exit;
+            }
         }
     }
 }
@@ -69,13 +101,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <main>
     <h1>Cadastrar Livro</h1>
 
-    <?php if ($mensagem !== ""): ?>
-        <p>
-            <?= htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8") ?>
-        </p>
-    <?php endif; ?>
+    <p id="status-mensagem" role="status" aria-live="polite"
+       style="font-weight: bold; <?= $mensagem === '' ? 'display: none;' : '' ?>">
+        <?= htmlspecialchars($mensagem, ENT_QUOTES, "UTF-8") ?>
+    </p>
 
-    <form action="cadastrar-livro.php" method="POST" autocomplete="off">
+    <form id="form-cadastrar-livro" action="cadastrar-livro.php" method="POST" autocomplete="off">
         <label for="titulo">Título:</label>
         <input type="text" id="titulo" name="titulo" required>
 
@@ -98,13 +129,56 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <label for="arquivo">Arquivo HTML do livro:</label>
         <input type="text" id="arquivo" name="arquivo" value="">
 
-        <button type="submit">Cadastrar Livro</button>
+        <button type="submit" id="btn-cadastrar">Cadastrar Livro</button>
     </form>
 
     <p>
-        <a href="livros.php">Voltar ao catálogo</a>
+        <a href="livros.php">Voltar ao catálogo</a> |
+        <a href="gerenciar-livros.php">Gerenciar livros</a>
     </p>
 </main>
+
+<script>
+document.getElementById("form-cadastrar-livro").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const form = this;
+    const btn = document.getElementById("btn-cadastrar");
+    const statusEl = document.getElementById("status-mensagem");
+    const formData = new FormData(form);
+
+    btn.disabled = true;
+    btn.textContent = "Cadastrando...";
+
+    try {
+        const resposta = await fetch("cadastrar-livro.php", {
+            method: "POST",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: formData
+        });
+
+        const dados = await resposta.json();
+
+        statusEl.style.display = "block";
+        statusEl.style.color = dados.sucesso ? "#1b7e3c" : "#c0392b";
+        statusEl.textContent = dados.mensagem;
+
+        if (dados.sucesso) {
+            form.reset();
+            document.getElementById("titulo").focus();
+        }
+    } catch (erro) {
+        statusEl.style.display = "block";
+        statusEl.style.color = "#c0392b";
+        statusEl.textContent = "Erro de comunicação com o servidor.";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Cadastrar Livro";
+    }
+});
+</script>
 
 </body>
 </html>
