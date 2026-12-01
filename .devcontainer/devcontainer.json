@@ -14,8 +14,5 @@
       "visibility": "public"
     }
   },
-  "otherPortsAttributes": {
-    "visibility": "public"
-  },
   "postCreateCommand": "php -v"
 }
