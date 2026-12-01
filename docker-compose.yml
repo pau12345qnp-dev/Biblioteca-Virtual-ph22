@@ -3,9 +3,7 @@
 services:
   app:
     image: mcr.microsoft.com/devcontainers/php:1-8.2-bullseye
-    restart: unless-stopped
-    working_dir: /workspaces/${localWorkspaceFolderBasename}
-    command: php -S 0.0.0.0:8000
+    command: sleep infinity
     volumes:
       - .:/workspaces/${localWorkspaceFolderBasename}
     depends_on:
@@ -21,7 +19,6 @@ services:
       MYSQL_PASSWORD: biblioteca123
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./banco.sql:/docker-entrypoint-initdb.d/banco.sql
 
 volumes:
   mysql-data:
