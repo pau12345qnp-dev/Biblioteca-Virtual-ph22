@@ -1,24 +1,22 @@
 {
-    "name": "Biblioteca Virtual PHP",
-    "dockerComposeFile": "../docker-compose.yml",
-    "service": "app",
-    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-    "forwardPorts": [
-        8000,
-        3306
-    ],
-    "portsAttributes": {
-        "8000": {
-            "label": "Biblioteca Virtual PHP",
-            "visibility": "public"
-        },
-        "3306": {
-            "label": "Banco de Dados MySQL",
-            "visibility": "public"
-        }
+  "name": "Biblioteca Virtual PHP",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "forwardPorts": [8000, 3306],
+  "portsAttributes": {
+    "8000": {
+      "label": "Biblioteca Virtual PHP",
+      "visibility": "public"
     },
-    "otherPortsAttributes": {
-        "visibility": "public"
-    },
-    "postCreateCommand": "php -v"
+    "3306": {
+      "label": "Banco de Dados MySQL",
+      "visibility": "public"
+    }
+  },
+  "otherPortsAttributes": {
+    "visibility": "public"
+  },
+  "postCreateCommand": "php -v",
+  "postStartCommand": "nohup php -S 0.0.0.0:8000 > /tmp/php-server.log 2>&1 &"
 }
