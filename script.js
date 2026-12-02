@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             <div class="botoes-widget">
 
-                <a href="livros.html">
+                <a href="livros.php">
                     📚 Explorar Acervo
                 </a>
 
